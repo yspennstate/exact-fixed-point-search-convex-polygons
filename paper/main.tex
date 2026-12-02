@@ -1,0 +1,1069 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem*{theorem*}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Ball}{\mathbb{B}}
+\setlength{\emergencystretch}{2.5em}
+
+\begin{document}
+\raggedbottom
+
+\title[Fixed-point search on convex polygons]{Four orders for exact fixed-point search on convex polygons}
+\author{Yitzchak Shmalo}
+\date{December 2026}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering,
+The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+\subjclass[2020]{47H10, 52A10, 52A40, 68Q17}
+\keywords{Kakutani fixed point, set-valued map, query complexity, membership oracle, inscribed triangle,
+inradius, convex polygon}
+
+\begin{abstract}
+Let $D$ be a convex polygon and let $\tau(D)$ be the largest inradius of a triangle contained in $D$. For set-valued
+maps whose values contain disks of radius $r$ with Lipschitz centres, $r=\tau(D)$ is the threshold for the existence
+of a fixed point. We determine how many membership questions ``is $x\in F(x)$?'' are needed to find an exact fixed
+point when $r=\tau(D)+\eta$. If $D$ is not a triangle, the number is of order $\log(1/\eta)$, $\eta^{-1/2}$,
+$\eta^{-1}$ or $\eta^{-7/6}$, and the order is read off from the second- and third-order behaviour of the inradius
+at the triangles of largest inradius in $D$. All four orders occur. A quadrilateral has one of the first three
+orders, and each of them occurs on quadrilaterals; the order $\eta^{-7/6}$ needs at least five corners and occurs on
+a pentagon. For each $m$, the $m$-gons with the order $\eta^{-7/6}$ form a set of measure zero.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+Kakutani's theorem \cite{Kakutani} gives a fixed point for every upper semicontinuous map with nonempty compact
+convex values on a compact convex set. This paper is about finding such a fixed point exactly, when the only access to
+the map $F$ is a membership oracle that answers, at a point $x$, whether $x\in F(x)$. With no further assumption no
+finite number of questions suffices, so, following \cite{CR}, we require every value to contain a disk of radius $r$
+whose centre moves in a Lipschitz way (Definition~\ref{def:class}). On a convex body $D$ there is then a critical
+radius $\tau(D)$: every such map on $D+r\Ball$ has a fixed point when $r\ge\tau(D)$, and some map has none when
+$r<\tau(D)$ \cite[Theorem~1.2]{CR}. In the plane $\tau(D)$ is the largest inradius of a triangle contained in $D$. For a square of side $1$ it equals
+$(\sqrt5-1)/4$, by a theorem of Abi-Khuzam and Barbara \cite{AbiKhuzamBarbara}.
+
+The cost of finding a fixed point near the threshold depends on the shape of $D$. Write $r=\tau(D)+\eta$ and let
+$Q_D(\eta)$ be the least number of questions with which a randomized algorithm finds a fixed point with a fixed
+probability on every map of the class (Section~\ref{sec:model}). By \cite[Theorem~1.3]{CR}, $Q_D$ is bounded when $D$
+is a triangle, and $Q_D(\eta)\ge c\log(1/\eta)$ when it is not. These bounds leave the order of growth open, and
+\cite[Section~7]{CR} asks what the order of $Q_D(\eta)$ is, how it depends on the optimal triangles in $D$, and
+whether it is always polynomial in $1/\eta$. For convex polygons we answer the first two questions. As to the third,
+$Q_D(\eta)=O(\eta^{-7/6})$ for every polygon, while for the polygons of type $0$ the order is $\log(1/\eta)$,
+which is not a power of $1/\eta$. The new ingredient is a local analysis of the inradius near the triangles of largest inradius, up to
+third order, which measures how far the incentres of nearly optimal triangles can spread.
+
+Call a triangle in $D$ of inradius $\tau(D)$ a \emph{maximizer}. A maximizer has a vertex at a corner of $D$
+(Lemma~\ref{lem:rotation}), and $D$ has only finitely many maximizers (Lemma~\ref{lem:finite}). At a vertex of a
+maximizer there may be a direction along the boundary in which the vertex can move without
+lowering the inradius to first order; we call it a \emph{neutral motion} (Section~\ref{sec:first}). The type of a
+maximizer is defined from these motions and from the second-order loss $\mathsf Q_2$ of the inradius on the cone
+$\mathcal U$ of neutral motions (Definition~\ref{def:type}), and the type of $D$ is the largest type of its
+maximizers.
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+type & maximizer & $Q_D(\eta)$\\
+\midrule
+$0$ & no vertex admits a neutral motion & $\log(1/\eta)$\\
+$1$ & exactly one vertex admits a neutral motion & $\eta^{-1/2}$\\
+$2$ & two or more do, and $\mathsf Q_2>0$ on $\mathcal U\setminus\{0\}$ & $\eta^{-1}$\\
+$3$ & $\mathsf Q_2$ vanishes at a nonzero point of $\mathcal U$ & $\eta^{-7/6}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem*}[Theorem~\ref{thm:main}]
+Let $D$ be a convex polygon that is not a triangle, and let $k\in\{0,1,2,3\}$ be its type. Then $Q_D(\eta)$ has the
+order in row $k$ of the table as $\eta\downarrow0$. The upper bound is attained by a fixed list of questions, and
+the lower bound holds for adaptive randomized algorithms.
+\end{theorem*}
+
+\noindent The orders come from the
+size of the set of incentres of triangles in $D$ whose inradius is within $t$ of $\tau(D)$
+(Proposition~\ref{prop:centres}). In type $3$ the second-order loss vanishes along a ray, the loss along that ray is
+of third order (Lemma~\ref{lem:twovertex}), and the incentres spread over a length of order $t^{1/3}$; this is the
+source of the exponent $7/6$.
+
+Theorems~\ref{thm:quad}, \ref{thm:pent} and~\ref{thm:generic} describe which types occur. Every quadrilateral has type
+$0$, $1$ or $2$, and all three occur on quadrilaterals, type $2$ on an explicit kite with rational corners. Type $3$
+needs at least five corners, and it occurs on an explicit pentagon obtained by adding two points close to a triangle
+whose shape is fixed by a cubic equation. For each $m$, the polygons with $m$ corners of type $3$ form a Lebesgue null
+set, so for corners drawn from a density $Q_D(\eta)=O(\eta^{-1})$ almost surely. The examples rest on a general
+statement about polygons close to a triangle (Lemma~\ref{lem:near}). For a polygon with real algebraic corners the type
+is decidable by real quantifier elimination (the remark after Theorem~\ref{thm:main}).
+
+Three steps are computer-assisted, all in exact rational or algebraic arithmetic: the rational-function identities of
+Lemma~\ref{lem:twovertex}, the bound $\tau=16$ for the kite of Proposition~\ref{prop:kite}, and the signs of the
+Taylor coefficients for the pentagon of Theorem~\ref{thm:pent}. The programs, their outputs, and independent checks
+in high-precision arithmetic are described in the section on computer checks and are in the repository that holds this
+paper.
+
+Section~\ref{sec:model} recalls the model and the reductions of \cite{CR}. Sections~\ref{sec:first}
+and~\ref{sec:quadratic} study the inradius near a maximizer, Section~\ref{sec:centres} bounds the sets of incentres,
+and Section~\ref{sec:proofmain} proves Theorem~\ref{thm:main}. Section~\ref{sec:near} treats polygons close to a
+triangle, and Sections~\ref{sec:quad}--\ref{sec:generic} treat quadrilaterals, pentagons and generic polygons.
+
+\section{The model}\label{sec:model}
+
+Throughout, $D\subset\R^2$ is a compact convex polygon with nonempty interior, $\Ball$ is the closed unit disk, and
+$|\cdot|$ is the Euclidean norm. For $r>0$ put $K=D+r\Ball$. We use the class of \cite{CR} in the plane.
+
+\begin{definition}[{\cite[Definition~1.1]{CR}}]\label{def:class}
+Let $r>0$ and $L\ge0$. The class $\mathcal F(D,r,L)$ consists of the maps $F$ that assign to each $x\in K$ a
+nonempty compact convex set $F(x)\subset K$ such that for any one or two points $x_1,x_2\in K$ there are points
+$y_1,y_2$ with $y_i+r\Ball\subset F(x_i)$ and $|y_1-y_2|\le L|x_1-x_2|$.
+\end{definition}
+
+The centres may depend on the pair of points. A \emph{fixed point} of $F$ is a point $x\in K$ with $x\in F(x)$,
+and $\operatorname{Fix}F$ is the set of fixed points. An algorithm asks, at points $x\in K$ of its choice, the
+single bit ``is $x\in F(x)$?''; it may choose each question after seeing the earlier answers and may use random
+coins, and after $q$ questions it outputs one point. It succeeds if that point is a fixed point. Computation between
+questions is free.
+
+The \emph{critical radius} $\tau=\tau(D)$ is the largest inradius of a triangle contained in $D$. By
+\cite[Theorem~1.2]{CR}, every map in $\mathcal F(D,r,L)$ has a fixed point when $r\ge\tau$, and not every map does
+when $r<\tau$. We write $r=\tau+\eta$ with $\eta>0$ small. Fix $L\ge0$ and $p_0\in(0,1]$, and let $Q_D(\eta)$ be the
+least $q$ for which some randomized algorithm with $q$ questions succeeds with probability at least $p_0$ on every
+$F\in\mathcal F(D,\tau+\eta,L)$. All constants $c,M$ below may depend on $D$, $L$ and $p_0$, and on nothing else.
+For positive functions, $f\asymp g$ means $cg\le f\le Mg$ for small $\eta$.
+
+\cite[Theorem~1.3]{CR} describes the two ends. If $D$ is a triangle, a fixed finite list of questions succeeds on
+every map for every $r\ge\tau$, so $Q_D$ is bounded. If $D$ is not a triangle, every randomized algorithm that
+succeeds with probability $p_0$ on every Hausdorff-Lipschitz map in $\mathcal F(D,\tau+\eta,0)$ asks at least
+$p_0c\log(1/\eta)-1$ questions. This paper finds the order of $Q_D(\eta)$ between these two ends.
+
+\subsection{Upper reduction}
+The upper bounds rest on the anchor proposition of \cite{CR}.
+
+\begin{lemma}[{\cite[Proposition~3.3]{CR}}]\label{lem:anchor}
+Let $F\in\mathcal F(D,r,L)$. There are a point $o\in D$ and a number $s\in[0,\tau]$ such that
+\[
+o+\frac{r-s}{1+2L}\Ball\subset\operatorname{Fix}F,
+\]
+and either $s=0$, or $s>0$ and $o$ is the incentre of a triangle $T\subset D$ of inradius $s$.
+\end{lemma}
+
+So a list of questions that meets every disk $o+\frac{r-s}{1+2L}\Ball$, for every triangle $T\subset D$ with incentre
+$o$ and inradius $s$, and also meets every disk of radius $r/(1+2L)$ centred in $D$, finds a fixed point of every
+map in $\mathcal F(D,r,L)$. The list does not depend on $F$, so the upper bounds below are deterministic and
+nonadaptive.
+
+\subsection{Lower reduction}
+For a triangle $T\subset D$ with sides $G_0,G_1,G_2$ and $r>0$ put
+\[
+V_i(T)=G_i+r\Ball,\qquad I(T)=V_0(T)\cap V_1(T)\cap V_2(T).
+\]
+These sets lie in $K$, and any two of the $V_i(T)$ contain the disk of radius $r$ about the common vertex of their
+sides. If the inradius of $T$ is at most $r$, its incentre lies in $I(T)$.
+
+\begin{lemma}\label{lem:localize}
+Let $T\subset D$ be a triangle with inradius $s\le r$ and incentre $o$, and put $R=\operatorname{diam}D$. Then
+$|x-o|\le(r/s-1)R$ for every $x\in I(T)$.
+\end{lemma}
+
+\begin{proof}
+This is the second half of the proof of \cite[Lemma~6.1]{CR}, which uses nothing about $T$ but its inradius. Let
+$\beta_i$ be the barycentric coordinates of $T$, with $\beta_i=0$ on $G_i$, and $\sigma_i=|\nabla\beta_i|$, so that
+$\beta_i(o)=s\sigma_i$. A point of $V_i(T)$ lies within $r$ of the line $\{\beta_i=0\}$, so $\beta_i(x)\le r\sigma_i$,
+that is, $\nabla\beta_i\cdot(x-o)\le\kappa\,\beta_i(o)$ with $\kappa=r/s-1$. Since
+$T-o=\{z:\nabla\beta_i\cdot z\ge-\beta_i(o),\ i=0,1,2\}$, the three conditions say $x-o\in-\kappa(T-o)$, and
+$|x-o|\le\kappa\operatorname{diam}T\le\kappa R$.
+\end{proof}
+
+\begin{lemma}\label{lem:lowerred}
+Let $r>0$ and let $T_1,\dots,T_N\subset D$ be triangles of inradius at most $r$ whose sets $I(T_j)$ are pairwise
+disjoint. If a randomized algorithm with $q$ questions succeeds with probability at least $p_0$ on every
+Hausdorff-Lipschitz map in $\mathcal F(D,r,0)$, then $q+1\ge p_0N$.
+\end{lemma}
+
+\begin{proof}
+For each $j$ the ideal map $F_j(x)=V_{i(x)}(T_j)$, with $i(x)$ the least index for which $x\notin V_i(T_j)$ when
+$x\notin I(T_j)$ and $i(x)=0$ otherwise, belongs to $\mathcal F(D,r,0)$ and has fixed set $I(T_j)$. A run of $q$
+questions succeeds on a uniformly random $F_j$ with probability at most $(q+1)/N$ \cite[Lemma~6.2]{CR}. The random
+smoothing of \cite[Section~6.3]{CR} replaces each $F_j$ by a Hausdorff-Lipschitz map in $\mathcal F(D,r,0)$ that gives
+the same answers, almost surely, at any fixed finite set of points; it uses only $V_i(T_j)\subset K$. The argument of
+the proof of \cite[Theorem~1.3(2),(3)]{CR} then applies word for word with the sets $I(T_j)$ in place of the sets
+$I_{t_j}$ there.
+\end{proof}
+
+We shall use Lemma~\ref{lem:localize} in the following form. If $s\ge\tau-t$ with $0<t\le\tau/2$ and $r=\tau+\eta$,
+then
+\begin{equation}\label{eq:localize}
+I(T)\subset o+\frac{2R}{\tau}(\eta+t)\Ball .
+\end{equation}
+
+\section{First variation and feasible motions}\label{sec:first}
+A \emph{maximizer} is an ordered triple $P=(P_0,P_1,P_2)$ of points of $D$, labelled counterclockwise, whose
+triangle has inradius $\tau$. Sections~\ref{sec:first}--\ref{sec:centres} study one maximizer $P$, and we rescale
+so that $\tau=1$; a fixed dilation changes only constants. For triples $X=(X_0,X_1,X_2)$ near $P$ let $\Lambda(X)$
+be the perimeter of the triangle $X_0X_1X_2$, $\Delta(X)$ twice its signed area, and
+\[
+E=\Lambda-\Delta .
+\]
+Let $\ell_i(X)$ be the length of the side opposite $X_i$. The inradius is $s=\Delta/\Lambda$ and the incentre is
+$o=\sum_i\ell_iX_i/\Lambda$. Near $P$ the side lengths are bounded away from zero, so $\Lambda$, $\Delta$, $E$, $s$
+and $o$ are real-analytic, and
+\[
+1-s=E/\Lambda .
+\]
+Since $\Lambda$ is close to $\Lambda(P)>0$, the deficit $1-s$ and $E$ agree up to constant factors. Every triangle in
+$D$ has $s\le1$, so $E\ge0$ at every triple of points of $D$ near $P$, and $E(P)=0$. Write $g_i=\nabla_iE(P)\in\R^2$
+for the gradient of $E$ in the variable $X_i$.
+
+\begin{lemma}\label{lem:gradient}
+$g_i\cdot(P_j-P_i)>0$ for $i\ne j$. In particular $g_i\ne0$.
+\end{lemma}
+
+\begin{proof}
+Move $X_i=P_i+\epsilon(P_j-P_i)$ and keep the other two vertices fixed. The triangle loses area linearly, $\Delta(\epsilon)=(1-\epsilon)
+\Delta(P)$, so $\Delta'(0)=-\Delta(P)=-\Lambda(P)$. The side $P_iP_j$ shortens at rate $|P_i-P_j|$ and the third side
+through $X_i$ changes at rate at least $-|P_i-P_j|$, so $\Lambda'(0)\ge-2|P_i-P_j|$. Hence $g_i\cdot(P_j-P_i)=
+\Lambda'(0)-\Delta'(0)\ge\Lambda(P)-2|P_i-P_j|>0$ by the strict triangle inequality.
+\end{proof}
+
+Let $\Gamma_i$ be the tangent cone of $D$ at $P_i$. Because $D$ is cut out by finitely many affine inequalities,
+there is $\rho>0$ with $P_i+Z\in D$ for all $Z\in\Gamma_i$ with $|Z|\le\rho$, and $P_i+Z\notin D$ for
+$Z\notin\Gamma_i$. Since $E\ge0$ on feasible triples and $E(P)=0$, moving one vertex gives
+\[
+g_i\cdot Z\ge0\qquad(Z\in\Gamma_i).
+\]
+So no $P_i$ is an interior point of $D$. If $P_i$ lies in the relative interior of a side of $D$, then $\Gamma_i$ is
+a half-plane, $g_i$ is its inner normal, and the \emph{neutral cone} $N_i=\Gamma_i\cap g_i^\perp$ (where
+$g_i^\perp$ is the line orthogonal to $g_i$) is the line of that side. If $P_i$ is a corner of $D$, then $\Gamma_i$
+contains no line and $N_i$ is either $\{0\}$ or one of the two boundary rays of $\Gamma_i$. We say $P_i$ \emph{admits
+a neutral motion} if $N_i\ne\{0\}$.
+
+Fix for each $i$ a finite list of unit generators of $\Gamma_i$: the two edge directions at a corner, and at a
+point inside a side the two directions of the side and the inner normal. A generator $\gamma$ is \emph{neutral} if
+$g_i\cdot\gamma=0$ and \emph{nonneutral} if $g_i\cdot\gamma>0$. Let $m>0$ be the least value of $g_i\cdot\gamma$
+over all nonneutral generators. Every $Z_i\in\Gamma_i$ can be written
+\[
+Z_i=U_i+Y_i,\qquad U_i\in N_i,\qquad Y_i=\sum_\gamma \alpha_\gamma\gamma,\quad \alpha_\gamma\ge0,
+\]
+the sum over the nonneutral generators at $P_i$. For a triple $Z=(Z_0,Z_1,Z_2)$ of such vectors put $U=(U_i)$,
+$Y=(Y_i)$ and let $W$ be the sum of all the coefficients $\alpha_\gamma$. Then $mW\le\sum_ig_i\cdot Z_i\le M|Z|$, so
+\[
+|Y|\le W\le M|Z|,\qquad |U|\le M|Z| .
+\]
+
+\begin{lemma}\label{lem:split}
+There are $c,M,\rho>0$ such that for every triple $Z$ with $Z_i\in\Gamma_i$ and $|Z|\le\rho$, the triple $P+U$ is a
+triple of points of $D$ and
+\begin{equation}\label{eq:split}
+cW\le E(P+Z)-E(P+U)\le MW,\qquad |o(P+Z)-o(P+U)|\le MW .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$P_i+U_i\in D$ since $U_i\in N_i\subset\Gamma_i$ is small. By continuity, for $X$ near $P$ the derivative
+$\nabla_iE(X)\cdot\gamma$ lies in $[m/2,M]$ for every nonneutral generator $\gamma$ at $P_i$. Integrating
+$\frac{d}{d\theta}E(P+U+\theta Y)=\sum_i\nabla_iE(P+U+\theta Y)\cdot Y_i$ over $0\le\theta\le1$ gives the first
+inequality with $c=m/2$. The second holds because $o$ is Lipschitz near $P$ and $|Y|\le W$.
+\end{proof}
+
+So, up to an error controlled by $W$, a near-maximal triangle near $P$ is obtained by moving each vertex along its
+neutral cone. The next section studies $E$ on the product of the neutral cones.
+
+\section{Quadratic loss and the exceptional rays}\label{sec:quadratic}
+For each $i$ with $N_i\ne\{0\}$ choose a unit vector $\nu_i$ spanning $N_i$, pointing into $N_i$ when $N_i$ is a
+ray, and give it a coordinate $u_i$: free when $N_i$ is a line, $u_i\ge0$ when it is a ray. Let $\mathcal U$ be the
+product of these coordinate sets and, for $u\in\mathcal U$, let $U(u)$ be the triple with $U_i=u_i\nu_i$ (and
+$U_i=0$ when $N_i=\{0\}$). Then
+\[
+E(P+U(u))=\mathsf Q_2(u)+\mathsf Q_3(u)+O(|u|^4),
+\]
+with $\mathsf Q_2$ a quadratic form and $\mathsf Q_3$ a cubic form; there is no linear term because $g_i\cdot\nu_i=0$. We
+call $\mathsf Q_2$ the \emph{quadratic loss}. Since $E\ge0$ on feasible triples, $\mathsf Q_2\ge0$ on $\mathcal U$.
+
+Each diagonal coefficient of $\mathsf Q_2$ is positive. Indeed, when the vertex $X_i$ alone moves along $\nu_i$, $\Delta$
+is affine in $u_i$, and the second derivative of the length $\ell$ of a side through $X_i$ is the square of the
+component of $\nu_i$ orthogonal to that side, divided by $\ell$. The two sides through $X_i$ are not parallel, so at
+least one of these terms is positive.
+
+\begin{lemma}[rotation]\label{lem:rotation}
+The lines $P_i+\R g_i$ pass through one point $\xi$. If $J$ is the rotation by a right angle, the velocities
+$J(P_i-\xi)$ lie in $g_i^\perp$, and along $X_i(t)=P_i+tJ(P_i-\xi)$,
+\[
+E(X(t))=\Lambda(P)\Bigl(\sqrt{1+t^2}-1-t^2\Bigr)=-\tfrac12\Lambda(P)t^2+O(t^4).
+\]
+Consequently not all three vertices of a maximizer lie in the relative interiors of sides of $D$: every maximizer has a
+vertex at a corner of $D$.
+\end{lemma}
+
+\begin{proof}
+Translating all three vertices does not change $E$, so $g_0+g_1+g_2=0$. If all $g_i$ were parallel to one vector
+$g$, then by Lemma~\ref{lem:gradient} each $P_i$ would be the strict maximum or the strict minimum of $x\mapsto
+g\cdot x$ on the three vertices, which is impossible for three points. If two of the $g_i$ were parallel, the third,
+minus their sum, would be parallel to them too. So no two are parallel, and the lines through $P_0$ and $P_1$ meet at
+a point $\xi$. Rotating the triangle about $\xi$ does not change $E$, so $\sum_ig_i\cdot J(P_i-\xi)=0$; the first two terms
+vanish because $P_i-\xi$ is parallel to $g_i$, so the third does as well, and the third line passes through $\xi$. The
+map $x\mapsto \xi+(I+tJ)(x-\xi)$ multiplies lengths by $\sqrt{1+t^2}$ and areas by $1+t^2$, and $\Delta(P)=\Lambda(P)$,
+which gives the formula. If all three vertices were inside sides of $D$, the motion $X(t)$ would be feasible for small
+$t$ of either sign by the description of $N_i$, and would give $E<0$ at a triple of points of $D$.
+\end{proof}
+
+\begin{lemma}[zero rays]\label{lem:zerorays}
+Let $\omega\in\mathcal U$ be nonzero with $\mathsf Q_2(\omega)=0$. Then exactly two coordinates of $\omega$ are nonzero,
+say those of $P_i$ and $P_j$; on the coordinate plane of $u_i,u_j$ the form $\mathsf Q_2$ is positive semidefinite of
+rank one and $\omega$ spans its kernel. There are finitely many such rays. If the third vertex $P_k$ admits a neutral
+motion, then $N_k$ is a ray and $\partial\mathsf Q_2/\partial u_k(\omega)>0$.
+\end{lemma}
+
+\begin{proof}
+One nonzero coordinate is excluded by the positive diagonal. If all three coordinates were nonzero, $\omega$ would be
+an interior point of $\mathcal U$ in $\R^3$, hence a local minimum of $\mathsf Q_2$ on an open set, so $\mathsf Q_2$
+would be positive semidefinite; but by Lemma~\ref{lem:rotation} the rotation velocities, which lie in $\prod_i
+g_i^\perp=\prod_i\R\nu_i$, give $\mathsf Q_2<0$. With two nonzero coordinates, $\omega$ is interior to the
+$(u_i,u_j)$ part of $\mathcal U$, so the restriction of $\mathsf Q_2$ to that plane is positive semidefinite and
+vanishes at $\omega$; with positive diagonal it has rank one. Each of the three planes carries at most one kernel
+line, which gives finiteness.
+
+Suppose $N_k\ne\{0\}$. Feasibility gives $\partial\mathsf Q_2/\partial u_k(\omega)\,\epsilon\ge0$ for every allowed
+sign of $\epsilon$. If the derivative were zero, then, the restricted gradient at $\omega$ being zero as well,
+$\nabla\mathsf Q_2(\omega)=0$, so $\mathsf Q_2(\omega+\delta)=\mathsf Q_2(\delta)$, and $\mathsf Q_2(\delta)\ge0$ for all small $\delta$ with $u_k$
+of an allowed sign: a half-space, and by evenness of $\mathsf Q_2$ all of $\R^3$, contradicting
+Lemma~\ref{lem:rotation} again. So the derivative is nonzero, which forces a single allowed sign, so $N_k$ is a ray,
+and then the derivative is positive.
+\end{proof}
+
+The next lemma is the heart of the classification: along a zero ray the cubic term is positive. It is proved by an
+explicit calculation over all possible triangle shapes. Name the two moving vertices $A,B$ and the fixed one $C$, and
+place the incircle at $(0,1)$ with radius one and $A=(-x,0)$, $B=(y,0)$ with $x,y>0$. The tangent lengths from
+$A,B,C$ to the incircle are $x,y,z$, where $x=\cot(\angle A/2)$ and similarly for $y,z$, and the half-angle relation
+gives $z=(x+y)/(xy-1)$ with $xy>1$. Then
+\[
+C=\frac{(x-y,\ 2xy)}{xy-1},
+\]
+the sides have lengths $x+y$, $y+z$, $z+x$, and the vectors
+\[
+a=\Bigl(\tfrac12\bigl(x-y-(x+y)/z^2\bigr),\ 1\Bigr),\qquad b=\Bigl(\tfrac12\bigl(y-x-(x+y)/z^2\bigr),\ -1\Bigr)
+\]
+span the lines $g_A^\perp$ and $g_B^\perp$. Moving $A$ with velocity $ua$ and $B$ with velocity $vb$, let
+$\mathsf H$ be the Hessian of $E$ in $(u,v)$ at $0$, and let $\mathsf Q_3(u,v)$ be the coefficient of $t^3$ in
+$E$ along the velocities $(tua,tvb)$; here $u,v$ are the coordinates $u_A,u_B$ introduced above.
+
+\begin{lemma}[two-vertex calculation]\label{lem:twovertex}
+\begin{equation}\label{eq:hessian}
+\mathsf H_{12}=-\frac{xy(xy-2)}{x+y},\qquad
+\det\mathsf H=-\frac{xy(xy-1)^2(x^2+xy+y^2+1)}{(x^2+1)(y^2+1)(x+y)^4}\Bigl[(xy-1)^3+(xy-3)(x+y)^2\Bigr].
+\end{equation}
+If the bracket vanishes, then $z>1$, and with $R(z)=z^6-3z^4-4z^2-1$,
+\[
+x=\frac{z^3+d}{1+z^2},\qquad y=\frac{z^3-d}{1+z^2},\qquad d^2=R(z).
+\]
+Writing $\chi(d)=\mathsf Q_3(1,h)$ with $h=-\mathsf H_{12}/\mathsf H_{22}>0$ the kernel slope of the shape with
+parameter $d$,
+\begin{equation}\label{eq:cubicnorm}
+\chi(d)\,\chi(-d)=-\frac{(2z^2+1)^2R(z)}{z^6(z^2+1)^2(3z^2+1)} .
+\end{equation}
+For $d=0$ the kernel slope is $1$, $\mathsf Q_3(1,1)=0$, and the quartic coefficient of $E$ along speeds $(1,1)$
+equals $z(160z^4-595z^2-214)/4<0$. Consequently, on every zero ray of Lemma~\ref{lem:zerorays} the cubic form is
+positive: $\mathsf Q_3(\omega)>0$.
+\end{lemma}
+
+\begin{proof}
+For a side with unit direction $e$, length $\ell$ and relative endpoint velocity $w$, put $w_\parallel=e\cdot w$ and $w_\perp=e\times
+w$. Squaring the series shows that the coefficients of $t,t^2,t^3,t^4$ in $|\ell e+tw|$ are
+\[
+w_\parallel,\qquad\frac{w_\perp^2}{2\ell},\qquad-\frac{w_\parallel w_\perp^2}{2\ell^2},\qquad\frac{(4w_\parallel^2-w_\perp^2)w_\perp^2}{8\ell^3}.
+\]
+Summing over the three sides and subtracting $\Delta$ gives the Taylor coefficients of $E$ as rational functions of
+$x,y$. The only term of $\Delta$ of degree at least two is $uv\,(a\times b)$ in degree two. The constant terms cancel
+because $\Lambda(P)=\Delta(P)$, and the linear terms cancel because $a$ and $b$ are orthogonal to $g_A$ and $g_B$. Formula
+\eqref{eq:hessian}, the identity \eqref{eq:cubicnorm} after reducing $d^2$ to $R(z)$, and the reduction of the
+quartic coefficient modulo $R(z)$ are identities between rational functions, verified in exact arithmetic by the
+program \texttt{check\_singular\_shapes.py} (see the section on computer checks).
+
+If the bracket vanishes, write $x+y=z(xy-1)$; the bracket becomes $(xy-1)^2\bigl[(xy-1)-(3-xy)z^2\bigr]$, so
+$xy=(1+3z^2)/(1+z^2)$ and $x+y=2z^3/(1+z^2)$. Thus $x,y$ are the roots of a quadratic with discriminant
+$4R(z)/(1+z^2)^2$, which gives the formulas for $x,y$. Real roots need $R(z)\ge0$, which fails for $z\le1$ since then
+$R(z)\le-2z^4-4z^2-1$; so $z>1$, $xy>2$, $\mathsf H_{12}<0$, and as $\mathsf H_{22}>0$ the kernel slope $h$ is
+positive. For $d=0$ the shape is symmetric under the reflection exchanging $A$ and $B$, which gives $h=1$ and
+$\mathsf Q_3(1,1)=0$. Then $z^2$ is a positive root of $\lambda^3-3\lambda^2-4\lambda-1$, which has only one by Descartes' rule of
+signs; this root lies in $(4.0489,4.0490)$, where the cubic changes sign, and $160\lambda^2-595\lambda-214$ is negative on that interval (its value at $\lambda=4.0490$ is
+below $-0.03$, and it is increasing there), so the quartic coefficient is negative.
+
+Now let $\omega$ be a zero ray using the vertices $A,B$. The kernel line of the restricted form is spanned by $(1,h)$,
+so $\omega$ is a positive multiple of $(1,h)$ or of $(-1,-h)$. If $d\ne0$ then $R(z)>0$, so by \eqref{eq:cubicnorm}
+$\mathsf Q_3$ does not vanish on the kernel line; if $\mathsf Q_3(\omega)<0$, then $E(P+U(\epsilon\omega))=
+\epsilon^3\mathsf Q_3(\omega)+O(\epsilon^4)<0$ for small $\epsilon>0$ at a feasible triple, which is impossible. If $d=0$,
+the cubic vanishes on the kernel line and the quartic coefficient, which is even, is negative, so
+$E(P+U(\epsilon\omega))<0$ for small $\epsilon>0$, again impossible. So $d\ne0$ and $\mathsf Q_3(\omega)>0$.
+\end{proof}
+
+\section{Size of the centre sets}\label{sec:centres}
+We keep the maximizer $P$ and the scaling $\tau=1$. Let $\mathcal N$ be the set of triples $P+Z$ with $Z_i\in\Gamma_i$
+and $|Z|\le\rho$; by the choice of $\rho$ these are exactly the triples of points of $D$ within $\rho$ of $P$.
+
+\begin{definition}\label{def:type}
+The maximizer $P$ has \emph{type} $0$ if no vertex admits a neutral motion, type $1$ if exactly one does, type $2$
+if at least two do and $\mathsf Q_2>0$ on $\mathcal U\setminus\{0\}$, and type $3$ if $\mathsf Q_2$ vanishes at some
+nonzero point of $\mathcal U$. By Lemma~\ref{lem:zerorays} and the positive diagonal, these four cases are exclusive
+and exhaustive, and type $3$ requires two vertices that admit neutral motions.
+\end{definition}
+
+\subsection{The deficit near $P$}
+Let $\omega$ be a zero ray, normalized to $|\omega|=1$, using the vertices $P_i,P_j$, and let $P_k$ be the third
+vertex. Write a point of $\mathcal U$ near $\R_{>0}\omega$ as $u\omega+ve+we_k$, where $e$ is a unit vector in the
+$(u_i,u_j)$ plane orthogonal to $\omega$, $e_k$ is the unit vector of the coordinate $u_k$, and the term $we_k$ is
+omitted when $N_k=\{0\}$; when it is present, $N_k$ is a ray by Lemma~\ref{lem:zerorays} and $w\ge0$. For
+$\epsilon>0$ the \emph{sector} of $\omega$ is the set of such points with $u>0$ and $|v|+w\le\epsilon u$.
+
+\begin{proposition}\label{prop:normalform}
+There are $\epsilon,c,M>0$ and a neighbourhood of $0$ in $\mathcal U$ on which the following holds. Outside the
+sectors of the zero rays,
+\[
+c|u|^2\le E(P+U(u))\le M|u|^2,
+\]
+and inside the sector of a zero ray,
+\begin{equation}\label{eq:normalform}
+c\,(v^2+uw+u^3)\le E\bigl(P+U(u\omega+ve+we_k)\bigr)\le M\,(v^2+uw+u^3).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The zero set of $\mathsf Q_2$ in $\mathcal U\setminus\{0\}$ is the finite union of the zero rays
+(Lemma~\ref{lem:zerorays}). Remove the open sectors from the unit sphere of $\mathcal U$; on the compact remainder
+$\mathsf Q_2$ is positive, so $\mathsf Q_2(u)\ge c|u|^2$ outside the sectors, and the cubic and quartic terms are
+absorbed for small $|u|$. The upper bound is clear.
+
+Inside the sector of $\omega$, the restriction of $\mathsf Q_2$ to the $(u_i,u_j)$ plane is $bv^2$ with $b>0$, since it
+has rank one with kernel $\R\omega$ and is positive semidefinite. The remaining terms of $\mathsf Q_2$ are
+$\lambda uw+O(|v|w+w^2)$ with $\lambda=\partial\mathsf Q_2/\partial u_k(\omega)>0$ by Lemma~\ref{lem:zerorays}, and
+$|v|w+w^2\le2\epsilon uw$. The cubic is $u^3\mathsf Q_3(\omega)+O(u^2(|v|+w))$ with $\mathsf Q_3(\omega)>0$ by
+Lemma~\ref{lem:twovertex}, and
+\[
+u^2|v|\le\delta u^3+\delta^{-1}uv^2,\qquad u^2w\le u\cdot uw ,
+\]
+so for $\delta$ small and then $u$ small these terms are absorbed by $bv^2+\lambda uw+\mathsf Q_3(\omega)u^3$. The
+quartic remainder is $O(u^4)$. Taking $\epsilon$ small enough gives \eqref{eq:normalform}.
+\end{proof}
+
+For a triple $X\in\mathcal N$ write $X=P+Z$ and decompose $Z=U(u)+Y$ as in Section~\ref{sec:first}. By
+Lemma~\ref{lem:split} and Proposition~\ref{prop:normalform}, if $1-s(X)\le t$ then
+\begin{equation}\label{eq:sizes}
+W\le Mt,\quad\text{and}\quad
+\begin{cases}|u|\le M\sqrt t&\text{outside the sectors},\\
+u\le Mt^{1/3},\ |v|,w\le M\sqrt t&\text{inside the sector of a zero ray},\end{cases}
+\end{equation}
+where for $w$ we used $w\le\epsilon u$ and $uw\le Mt$ (if $u\le\sqrt t$ then $w\le\epsilon\sqrt t$, otherwise
+$w\le Mt/u\le M\sqrt t$).
+
+\begin{lemma}\label{lem:finite}
+There are finitely many maximizers, and for every $\delta>0$ there is $t_0>0$ such that every triangle in $D$ with
+inradius at least $1-t_0$ has its vertex triple within $\delta$ of a maximizer (in the scaling of that maximizer).
+\end{lemma}
+
+\begin{proof}
+If $X\in\mathcal N$ is a maximizer, \eqref{eq:sizes} with $t=0$ gives $W=0$ and $u=0$, so $X=P$: maximizers are
+isolated. The set of maximizing triples is closed in $D^3$: along a convergent sequence the limit triangle contains
+the limit of the incircles, a disk of radius $\tau>0$, so it is nondegenerate and its inradius is $\tau$. A compact
+set of isolated points is finite. The second statement follows by compactness of $D^3$ and continuity of the
+inradius on nondegenerate triples.
+\end{proof}
+
+\subsection{The incentre}
+Write $o_i=\partial o(P+U(u))/\partial u_i$ at $u=0$ for the vertices that admit neutral motions.
+
+\begin{lemma}\label{lem:incentre}
+$o_i$ is nonzero and parallel to the side of $P$ opposite $P_i$. Consequently, if $P_i$ and $P_j$ both admit neutral
+motions, $o_i$ and $o_j$ are linearly independent.
+\end{lemma}
+
+\begin{proof}
+Move $X_i=P_i+u\nu_i$ alone. Since $g_i\cdot\nu_i=0$ and $E(P)=0$, the inradius $s=1-E/\Lambda$ has $s'=0$ at $u=0$.
+A side of the triangle whose line is $\{x:m\cdot x=h\}$, with $m$ the outer unit normal, is tangent to the incircle,
+so $h-m\cdot o=s$. For the opposite side $m$ and $h$ do not change, so $m\cdot o'=-s'=0$ and $o'$ is parallel to it.
+
+Suppose $o'=0$, and take a side through $X_i$ and a fixed vertex $P_j$. Differentiating $h-m\cdot o=s$ gives
+$h'=m'\cdot o$, and differentiating $m\cdot P_j=h$ gives $m'\cdot P_j=h'$, so $m'\cdot(P_j-o)=0$. As $m$ is a unit
+vector, $m'=\theta' Jm$, and $Jm\cdot(P_j-o)$ is, up to sign, the tangent length from $P_j$ to the incircle, which is
+positive. So $\theta'=0$, then $h'=0$, and the line of this side is stationary to first order; as $X_i$ stays on
+it, $\nu_i$ is parallel to it. The same holds for the other side through $X_i$, and the two sides are not parallel,
+so $\nu_i=0$, a contradiction. The last statement holds because two sides of a triangle are not parallel.
+\end{proof}
+
+\subsection{Covers and lower sizes}
+For $t>0$ let $V_P(t)$ be the set of incentres of the triangles with vertex triple in $\mathcal N$ and inradius at
+least $1-t$. Each disk and rectangle below contains $o(P)$.
+
+\begin{proposition}\label{prop:centres}
+For $0<t\le t_0$:
+\begin{enumerate}
+\item type $0$: $V_P(t)$ lies in a disk of radius $Mt$;
+\item type $1$: $V_P(t)$ lies in a rectangle of sides $M\sqrt t$ and $Mt$, the long side parallel to the side of
+$P$ opposite the neutral vertex, and $V_P(t)$ contains a curve whose projection on that direction has length at
+least $c\sqrt t$;
+\item type $2$: $V_P(t)$ lies in a disk of radius $M\sqrt t$ and has area at least $ct$;
+\item type $3$: $V_P(t)$ lies in a disk of radius $M\sqrt t$ together with one rectangle of sides $Mt^{1/3}$ and
+$M\sqrt t$ for each zero ray, and has area at least $ct^{5/6}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:split}, $|o(X)-o(P+U(u))|\le MW\le Mt$, and $o(P+U(u))=o(P)+\sum_iu_io_i+O(|u|^2)$. In type $0$,
+$U=0$. In types $1$ and $2$ there are no zero rays, so $|u|\le M\sqrt t$ by \eqref{eq:sizes}; in type $1$ only
+$u_i$ is present and the remainder is $O(t)$, so the incentre lies within $Mt$ of the segment
+$o(P)+[-M\sqrt t,M\sqrt t]\,o_i$. In type $3$ the triples outside the sectors are handled the same way. In the sector of
+$\omega$, $o(P+U)=o(P)+u\,o_\omega+v\,o_e+w\,o_k+O(u^2)$, where $o_\omega=\omega_io_i+\omega_jo_j\ne0$ by
+Lemma~\ref{lem:incentre}, both coordinates of $\omega$ being nonzero; with \eqref{eq:sizes} and $u^2\le Mt^{2/3}\le
+M\sqrt t$ this lies in a rectangle of length $Mt^{1/3}$ along $o_\omega$ and width $M\sqrt t$.
+
+For the lower sizes we use triangles of the form $P+U(u)$. In types $1$, $2$, $3$ let $P_i$ admit a neutral motion
+and move it alone, with $u_i$ of the allowed sign and $|u_i|\le a\sqrt t$: then $E\le Ma^2t$, the inradius is at
+least $1-t$ once $a$ is small, and the incentres $o(P)+u_io_i+O(t)$ form a curve whose projection on $o_i$ has length at
+least $c\sqrt t$. In type $2$ move two such vertices, each over an interval of length $a\sqrt t$ of allowed sign; the
+map $(u_i,u_j)\mapsto o$ has invertible derivative $(o_i,o_j)$ at $0$ by Lemma~\ref{lem:incentre}, so it is a
+diffeomorphism near $0$ with Jacobian bounded away from zero, and the image has area at least $ca^2t$. In type $3$ keep
+$P_k$ fixed, $w=0$, and take $at^{1/3}\le u\le2at^{1/3}$, $|v|\le a\sqrt t$; for small $t$ this is inside the sector,
+the signs of $u_i,u_j$ are those of $\omega$, hence allowed, and \eqref{eq:normalform} gives $E\le M(a^2+8a^3)t$.
+The same Jacobian bound gives incentre area at least $ca^2t^{5/6}$.
+\end{proof}
+
+\section{The main theorem}\label{sec:proofmain}
+The type of a maximizer does not change under dilation or under a cyclic relabelling of its vertices. By
+Lemma~\ref{lem:finite} a polygon has finitely many maximizers, and we define the \emph{type} of $D$ to be the largest
+type of a maximizer of $D$. Put
+\[
+\varphi_0(\eta)=\log(1/\eta),\qquad\varphi_1(\eta)=\eta^{-1/2},\qquad\varphi_2(\eta)=\eta^{-1},\qquad
+\varphi_3(\eta)=\eta^{-7/6}.
+\]
+
+\begin{theorem}\label{thm:main}
+Let $D$ be a convex polygon that is not a triangle, and let $k$ be its type. Then
+\[
+Q_D(\eta)\asymp\varphi_k(\eta)\qquad(\eta\downarrow0).
+\]
+The upper bound is attained by a deterministic nonadaptive list of questions. The lower bound holds for adaptive
+randomized algorithms that are only required to succeed on the Hausdorff-Lipschitz maps in
+$\mathcal F(D,\tau+\eta,0)$.
+\end{theorem}
+
+All four types occur: types $0$, $1$, $2$ already on quadrilaterals (Theorem~\ref{thm:quad}), and type $3$ on a
+pentagon (Theorem~\ref{thm:pent}). By Lemma~\ref{lem:rotation} every maximizer has a vertex at a corner of $D$, so the
+type is decided at finitely many triangles, each with a corner of $D$ among its vertices.
+
+The upper bound sorts the triangles by deficit into dyadic layers. In the layer of deficit about $t$ the fixed disks
+of Lemma~\ref{lem:anchor} have radius of order $t$, and their centres lie in the sets of
+Proposition~\ref{prop:centres}, so a grid of spacing of order $t$ on those sets meets all of them; the layer costs
+$t^{-1/2}$, $t^{-1}$ or $t^{-7/6}$ questions, and the sum over layers is dominated by the first, $t=\eta$. The lower
+bound packs the incentres of near-maximal triangles at the scale $\eta$ and applies Lemma~\ref{lem:lowerred}.
+
+\begin{proof}[Proof of the upper bound]
+Write $r=\tau+\eta$ and $C_L=2(1+2L)$. For a set $S\subset\R^2$ and $h>0$ let $\mathcal G_h(S)$ be the set of points
+of the lattice $h\mathbb Z^2$ within distance $h$ of $S$. Every point of the plane is within $h/\sqrt2$ of the
+lattice, so $\mathcal G_h(S)$ meets every disk of radius at least $h/\sqrt2$ centred in $S$. The squares
+$z+[0,h)^2$, $z\in\mathcal G_h(S)$, are disjoint and lie in $S+3h\Ball$, so the number of points of $\mathcal G_h(S)$
+satisfies
+\begin{equation}\label{eq:latticecount}
+\#\mathcal G_h(S)\le h^{-2}\operatorname{area}(S+3h\Ball).
+\end{equation}
+For a disk of radius $a$ this is at most $\pi(a/h+3)^2$, and for a rectangle of sides $a,b$ at most
+$(a/h+6)(b/h+6)$.
+
+Let $t_0$ be as small as Lemma~\ref{lem:finite} and Proposition~\ref{prop:centres} require at every maximizer, with
+$\delta$ in Lemma~\ref{lem:finite} at most the radius $\rho$ of every maximizer. Since the incircle $o(P)+\tau\Ball$
+of a maximizer lies in $D$, we may also take $t_0$ so small that the sets of Proposition~\ref{prop:centres} at
+$t\le t_0$, dilated by $\tau$, lie in $D$. Assume $\eta\le t_0\tau$, put $\eta_j=2^j\eta$, and let $j_*$ be the
+largest integer with $\eta_{j_*}\le t_0\tau$; then $\eta_{j_*}>t_0\tau/2$. By Lemma~\ref{lem:anchor} it suffices that
+the list meets every disk $o+\frac{r-s}{1+2L}\Ball$ with $s=0$ and $o\in D$, or with $o$ the incentre of a triangle
+$T\subset D$ of inradius $s>0$. The algorithm asks every question on the list and outputs a point at which the answer
+was yes; such a point is a fixed point. The list is the union of the following sets.
+
+\emph{Far triangles.} If $s=0$, or if $\tau-s>\eta_{j_*}$, the radius is at least $\eta_{j_*}/(1+2L)\ge t_0\tau/C_L$,
+and the centre lies in $D$. Take $\mathcal G_h(D)$ with $h=t_0\tau/C_L$; it has $O(1)$ points.
+
+\emph{Near triangles.} Let $T$ have deficit $\tau-s\le\eta_{j_*}$. Its vertex triple, suitably labelled, lies in the
+set $\mathcal N$ of some maximizer $P$ (Lemma~\ref{lem:finite}). Undoing the scaling $\tau=1$, its incentre lies in
+the image under the dilation by $\tau$ of $V_P(t/\tau)$, where $t=\eta$ if $\tau-s\le\eta$ and $t=\eta_j$ if
+$\eta_j/2<\tau-s\le\eta_j$ with $1\le j\le j_*$. The radius of the disk is at least $\eta/(1+2L)$ in the first case
+and $(\eta+\eta_j/2)/(1+2L)$ in the second, so at least $t/C_L$ in both. For each maximizer $P$ and each
+$j=0,\dots,j_*$ take $\mathcal G_{h_j}(S_{P,j})$, where $h_j=\eta_j/C_L$ and $S_{P,j}$ is the union of the disks and
+rectangles of Proposition~\ref{prop:centres} at $t=\eta_j/\tau$, dilated by $\tau$. Since $h_j/\sqrt2<\eta_j/C_L$,
+these sets meet every disk of this kind.
+
+The points chosen lie within $h\le r$ of $D$, so in $K$. By \eqref{eq:latticecount} and
+Proposition~\ref{prop:centres}, a maximizer of type $0$, $1$, $2$ or $3$ contributes at most $M$, $M\eta_j^{-1/2}$,
+$M\eta_j^{-1}$ or $M\eta_j^{-7/6}$ points in layer $j$, respectively. For type $3$, for instance, each zero ray
+contributes $h_j^{-2}(M\eta_j^{1/3}+6h_j)(M\eta_j^{1/2}+6h_j)\le M\eta_j^{-7/6}$, and the disk $M\eta_j^{-1}$. Summing
+over $j$, with $j_*\le\log_2(t_0\tau/\eta)$, we get for every exponent $d>0$
+\[
+\sum_{j=0}^{j_*}\eta_j^{-d}=\eta^{-d}\sum_{j=0}^{j_*}2^{-jd}\le\frac{\eta^{-d}}{1-2^{-d}},
+\qquad\text{and}\qquad\sum_{j=0}^{j_*}1\le M\log(1/\eta).
+\]
+There are finitely many maximizers, so the list has $O(\varphi_k(\eta))$ points.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound]
+For $k=0$ this is the lower bound of \cite[Theorem~1.3]{CR} quoted in Section~\ref{sec:model}. Let $k\ge1$, let $P$ be
+a maximizer of type $k$, and put $A=4R/\tau+1$. By \eqref{eq:localize} with $t=\eta$, every triangle $T$ near $P$ with
+inradius $s\ge\tau-\eta$ has $I(T)$ inside the disk of radius $(4R/\tau)\eta$ about its incentre. Triangles whose
+incentres are pairwise more than $2A\eta$ apart therefore have pairwise disjoint sets $I(T)$, and their inradii are
+at most $\tau<r$. By Lemma~\ref{lem:lowerred} it suffices to find $N\ge c\,\varphi_k(\eta)$ such triangles with
+inradius at least $\tau-\eta$.
+
+Apply Proposition~\ref{prop:centres} at $t=\eta/\tau$ and undo the scaling. If $k=1$, the incentres contain a curve whose
+projection on a line has length at least $c\sqrt\eta$. Points of the curve whose projections are $3A\eta$ apart are
+more than $2A\eta$ apart, and there are at least $c\sqrt\eta/(3A\eta)-1\ge c\eta^{-1/2}$ of them. If $k=2$ or $3$, the
+incentres form a set $S$ of area at least $c\eta$ or $c\eta^{5/6}$ respectively. A maximal subset of $S$ whose points
+are more than $2A\eta$ apart has $N$ points, and the disks of radius $2A\eta$ about them cover $S$, so
+$N\ge\operatorname{area}(S)/(4\pi A^2\eta^2)$, which is at least $c\eta^{-1}$ or $c\eta^{-7/6}$. Then
+$q+1\ge p_0N$ gives $q\ge c\,\varphi_k(\eta)$ for small $\eta$.
+\end{proof}
+
+\begin{remark}
+For a polygon with real algebraic vertices the type can be found by a finite computation that asks no questions. A
+maximizer has a corner of $D$ among its vertices (Lemma~\ref{lem:rotation}), and its other two vertices lie on sides
+of $D$, closed sides allowed: by Lemma~\ref{lem:gradient} a vertex in the interior of $D$ could be
+moved in the direction $-g_i$, making $E$ negative. For each corner and each ordered pair of closed sides, maximizing $\Delta/\Lambda$ over
+that product is a problem in the first-order theory of the reals, as are the conditions defining the four types,
+including the existence of a nonzero point of $\mathcal U$ where $\mathsf Q_2$ vanishes. Real quantifier elimination \cite[Chapter~2]{BCR}
+therefore decides the type.
+\end{remark}
+
+\section{Polygons close to a triangle}\label{sec:near}
+The examples below are obtained by adding one or two points to a triangle. This section shows that, when the added
+points are close enough to the triangle, the triangle remains the only maximizer, and its type can be read off from
+the positions of the added points.
+
+Throughout the section $T$ is a triangle with vertices $P=(P_0,P_1,P_2)$, labelled counterclockwise, and with
+inradius $1$. The functions $\Lambda$, $\Delta$, $E=\Lambda-\Delta$ and the vectors $g_i=\nabla_iE(P)$ are defined
+as in Section~\ref{sec:first}. Lemma~\ref{lem:gradient} and its proof use only $\Lambda(P)=\Delta(P)$, so
+$g_i\cdot(P_j-P_i)>0$ for $i\ne j$. For each $i$ fix a unit vector $\nu_i$ with $g_i\cdot\nu_i=0$. For
+$u=(u_0,u_1,u_2)\in\R^3$ write $U(u)=(u_0\nu_0,u_1\nu_1,u_2\nu_2)$.
+
+\begin{lemma}\label{lem:inner}
+A disk of radius $1$ contained in $T$ is the incircle of $T$, and a triangle $T'\subset T$ that contains the incircle
+of $T$ equals $T$.
+\end{lemma}
+
+\begin{proof}
+Let $\beta_i$ be the barycentric coordinates of $T$, with $\beta_i=0$ on the side opposite $P_i$, and put
+$\sigma_i=|\nabla\beta_i|$, so that $\beta_i(x)=\sigma_i\dist(x,\ell_i)$ for $x\in T$, where $\ell_i$ is the line
+of that side. At the incentre $o$ all three distances are $1$, so $\sigma_0+\sigma_1+\sigma_2=\sum_i\beta_i(o)=1$. If
+$o'+\Ball\subset T$, then $\dist(o',\ell_i)\ge1$, so $\beta_i(o')\ge\sigma_i$ for each $i$; as both sides sum to $1$,
+$\beta_i(o')=\sigma_i=\beta_i(o)$ for each $i$, and $o'=o$.
+
+Let $p$ be the point where the incircle touches $\ell_i$. Since the incircle lies in $T'$ and $T'\subset T$, the point
+$p$ is a boundary point of $T'$ and $\ell_i$ is a support line of $T'$ at $p$. Every support line of $T'$ at $p$ is a
+support line of the incircle at $p$, so $\ell_i$ is the only support line of $T'$ at $p$. A triangle has a unique
+support line only at points in the relative interior of its sides, so $\ell_i$ is the line of a side of $T'$. This
+holds for $i=0,1,2$, so $T'$ and $T$ have the same three side lines, and $T'=T$.
+\end{proof}
+
+\begin{lemma}\label{lem:near}
+Let $I\subset\{0,1,2\}$, and for $0<\delta\le\delta_0$ let $D_\delta=\conv(T\cup F_\delta)$, where $F_\delta$ is a set
+of at most $M_0$ points, each within distance $M_0\delta$ of $T$. Suppose that
+\begin{enumerate}
+\item[(a)] there is $m>0$ such that for every $\delta$, every $f\in F_\delta$ and every $i$, either $g_i\cdot(f-P_i)\ge
+m$, or $i\in I$ and $f=P_i+\mu\nu_i$ with $0<\mu\le M_0\delta$;
+\item[(b)] there is $\rho_0>0$ such that $E(P+U(u))>0$ for every nonzero $u$ with $0\le u_i\le\rho_0$ for $i\in I$
+and $u_i=0$ for $i\notin I$.
+\end{enumerate}
+Then for all sufficiently small $\delta$ the triangle $T$ has the largest inradius among the triangles in $D_\delta$,
+so that $\tau(D_\delta)=1$, and the maximizers of $D_\delta$ are the three cyclic relabellings of $P$. Moreover
+$P_0,P_1,P_2$ are corners of $D_\delta$, and the neutral cone of $D_\delta$ at $P_i$ is the ray $\R_{\ge0}\nu_i$ if
+$F_\delta$ contains a point $P_i+\mu\nu_i$ with $\mu>0$, and $\{0\}$ otherwise.
+\end{lemma}
+
+\begin{proof}
+Put $m'=\min\{m,\ g_i\cdot(P_j-P_i):i\ne j\}>0$ and let $R_0=\operatorname{diam}T+2M_0\delta_0$, which bounds
+$|c-P_i|$ for every corner $c$ of $D_\delta$. Let $\omega(\rho)$ be the largest value of $|\nabla_iE(X)-g_i|$ over
+$i$ and over triples $X$ with $|X-P|\le\rho$; then $\omega(\rho)\to0$ as $\rho\to0$. Choose $\rho_1>0$ so small that
+$E$ is real-analytic on the triples within $2\rho_1$ of $P$, these triples are positively oriented, and
+$\omega(2\rho_1)R_0\le m'/2$.
+
+\emph{Step 1: near $P$.} Let $\delta\le\min\{\delta_0,\rho_1/(4M_0),\rho_0/M_0\}$ and let $X$ be a triple of points of
+$D_\delta$ with $|X-P|\le\rho_1$ and $X\ne P$. Every corner of $D_\delta$ is a vertex of $T$ or a point of $F_\delta$.
+Write each $X_i$ as a convex combination $\sum_c\lambda_{ic}c$ of the corners, so that
+$X_i-P_i=\sum_c\lambda_{ic}(c-P_i)$; the term with $c=P_i$ vanishes. Collect the corners of the form
+$c=P_i+\mu_c\nu_i$ with $i\in I$ and $0<\mu_c\le M_0\delta$ into $U_i=u_i\nu_i$, with $u_i=\sum\lambda_{ic}\mu_c\in[0,M_0\delta]$,
+and put $U_i=0$ for $i\notin I$. The remaining corners $c\ne P_i$ satisfy $g_i\cdot(c-P_i)\ge m'$ by (a) and
+Lemma~\ref{lem:gradient}; collect them into $Y_i=\sum\lambda_{ic}(c-P_i)$, and let $W$ be the sum of the weights
+$\lambda_{ic}$ that enter the vectors $Y_i$. Then $|U|\le2M_0\delta$ and $|Y|\le|X-P|+|U|$, so every triple
+$P+U+\theta Y$ with $0\le\theta\le1$ lies within $\rho_1+4M_0\delta\le2\rho_1$ of $P$, and
+\[
+E(X)-E(P+U)=\int_0^1\sum_i\nabla_iE(P+U+\theta Y)\cdot Y_i\,d\theta
+\ \ge\ \sum_{i,c}\lambda_{ic}\bigl(m'-\omega(2\rho_1)R_0\bigr)\ \ge\ \frac{m'}2\,W .
+\]
+If $U\ne0$, then $E(P+U)>0$ by (b), since $u_i\le M_0\delta\le\rho_0$. If $U=0$, then $Y=X-P\ne0$, so $W>0$. In both
+cases $E(X)>0$. As $X$ is positively oriented, its inradius is $\Delta(X)/\Lambda(X)=1-E(X)/\Lambda(X)<1$.
+
+\emph{Step 2: far from $P$.} The set $T+M_0\delta\Ball$ is convex and contains $T\cup F_\delta$, so
+$T\subset D_\delta\subset T+M_0\delta\Ball$. Suppose that there are $\delta_n\to0$ and triangles $T_n\subset
+D_{\delta_n}$ with inradius at least $1$ and $T_n\ne T$. Pass to a subsequence along which the vertices and the
+incentres of $T_n$ converge. The limit triangle $T_\infty$ lies in $T$ and contains a disk of radius $1$, the limit of
+disks of radius at least $1$ contained in $T_n$. By Lemma~\ref{lem:inner} this disk is the incircle of $T$ and
+$T_\infty=T$. After a cyclic relabelling, the counterclockwise vertex triples of the $T_n$ converge to $P$, so for
+large $n$ they lie within $\rho_1$ of $P$, differ from $P$, and have inradius at least $1$, which contradicts Step 1.
+So for small $\delta$ every triangle in $D_\delta$ other than $T$ has inradius less than $1$.
+
+\emph{Step 3: corners and neutral cones.} The tangent cone $\Gamma_i$ of $D_\delta$ at $P_i$ is generated by the
+vectors $c-P_i$, $c$ a corner of $D_\delta$ other than $P_i$. Each of them has $g_i\cdot(c-P_i)\ge m'$, except the
+vectors $\mu_c\nu_i$ coming from points $c=P_i+\mu_c\nu_i$ of $F_\delta$. Hence the line $\{x:g_i\cdot(x-P_i)=0\}$
+supports $D_\delta$, and it meets $D_\delta$ in $P_i$ or in a segment with endpoint $P_i$; in either case $P_i$ is a
+corner. For the same reason $\Gamma_i\cap g_i^\perp$ is $\R_{\ge0}\nu_i$ when such a point exists and $\{0\}$
+otherwise.
+\end{proof}
+
+\section{Quadrilaterals}\label{sec:quad}
+
+\begin{theorem}\label{thm:quad}
+Every convex quadrilateral $D$ has type $0$, $1$ or $2$, so that $Q_D(\eta)$ is of order $\log(1/\eta)$,
+$\eta^{-1/2}$ or $\eta^{-1}$. Each of the three types occurs.
+\end{theorem}
+
+The upper bound on the type is the case $k=4$ of the following proposition.
+
+\begin{proposition}\label{prop:fivecorners}
+If a convex polygon $D$ has a maximizer of type $3$, then $D$ has at least five corners. More precisely, let $\omega$
+be a zero ray of the maximizer, using the vertices $A,B$, and let $C$ be the third vertex. Then $C$ is a corner of $D$;
+there are edges $e_A\ni A$ and $e_B\ni B$ of $D$ lying on the lines $A+g_A^\perp$ and $B+g_B^\perp$; these two edges
+have no common endpoint; and none of their four endpoints is $C$.
+\end{proposition}
+
+\begin{proof}
+Scale so that $\tau=1$. Since $A$ admits a neutral motion, either $A$ lies in the relative interior of a side of $D$,
+which then lies on the line $A+g_A^\perp$, or $A$ is a corner and its neutral cone is a ray along an edge from $A$;
+in both cases there is an edge $e_A\ni A$ on that line. The same holds for $B$. If $C$ lay in the relative interior of a
+side, its neutral cone would be a line, which Lemma~\ref{lem:zerorays} excludes; and $C$ is not an interior point of
+$D$. So $C$ is a corner. By Lemma~\ref{lem:gradient}, $g_A\cdot(C-A)>0$, so $C$ is not on the line of $e_A$, and likewise
+for $e_B$.
+
+Use the coordinates of Section~\ref{sec:quadratic}, with $A=(-x,0)$, $B=(y,0)$, the incircle centred at $(0,1)$, and
+the vectors $a,b$ spanning $g_A^\perp,g_B^\perp$. The restriction of $\mathsf Q_2$ to the $(u_A,u_B)$ plane has rank
+one (Lemma~\ref{lem:zerorays}), so $\det\mathsf H=0$; the factors outside the bracket in \eqref{eq:hessian} are
+nonzero, so the bracket vanishes, and Lemma~\ref{lem:twovertex} gives $z>1$, $d^2=R(z)$ and the formulas for $x,y$
+there, with $d\ne0$ by the last part of its proof. A direct computation from the formulas for $a$ and $b$ gives
+\[
+A-z^2a=B+z^2b=J_0,\qquad J_0=\Bigl(-\tfrac12(x-y)(1+z^2),\,-z^2\Bigr)=(-d,-z^2).
+\]
+The vectors $a$ and $b$ have vertical components $1$ and $-1$, so they could be parallel only if $a+b=0$; but
+$a+b=(-(x+y)/z^2,0)\ne0$. So the two lines meet only at $J_0$.
+
+We show that the triangle $ABJ_0$ has inradius greater than $1$. Its base $AB$ has length
+$x+y=2z^3/(1+z^2)$ and its height is $z^2$. Since $x-d=z^2(z-d)/(1+z^2)$ and $y+d=z^2(z+d)/(1+z^2)$,
+\[
+|J_0-A|=\frac{z^2}{1+z^2}\sqrt{(d-z)^2+(1+z^2)^2},\qquad |J_0-B|=\frac{z^2}{1+z^2}\sqrt{(d+z)^2+(1+z^2)^2}.
+\]
+The inradius is twice the area over the perimeter, so it exceeds $1$ if and only if $|J_0-A|+|J_0-B|<(x+y)(z^2-1)$,
+that is,
+\[
+\sqrt{(d-z)^2+(1+z^2)^2}+\sqrt{(d+z)^2+(1+z^2)^2}<2z(z^2-1).
+\]
+The left side is the sum of the distances from the point $(d,1+z^2)$ to the points $(\pm z,0)$. Put $v=z^2$. Since
+$v^3-3v^2-4v-1=R(z)>0$ and this cubic is negative at $v=4$ and has a single positive zero, $v>4$. The ellipse with
+foci $(\pm z,0)$ and major semi-axis $z(z^2-1)>z$ has squared minor semi-axis $z^2(z^2-1)^2-z^2=v^2(v-2)$, and the
+inequality says that $(d,1+z^2)$ lies inside it:
+\[
+1-\frac{d^2}{v(v-1)^2}-\frac{(1+v)^2}{v^2(v-2)}=\frac{3v^3-7v^2-2v-1}{v^2(v-2)(v-1)^2}>0,
+\]
+where we used $d^2=v^3-3v^2-4v-1$, and the numerator is at least $5v^2-2v-1>0$ because $3v-7>5$. So $ABJ_0$ has inradius
+greater than $\tau=1$, and $J_0\notin D$.
+
+If $e_A$ and $e_B$ had a common endpoint, it would lie on both lines, so it would be $J_0$, a point of $D$. Hence the
+edges have four distinct endpoints, none of which is $C$, and $D$ has at least five corners.
+\end{proof}
+
+The three types that remain all occur. The first two examples add one point to an arbitrary triangle.
+
+\begin{proposition}\label{prop:quad01}
+Let $T$ be a triangle with vertices $P_0,P_1,P_2$ and inradius $1$, and let $g_i$ and $\nu_i$ be as in
+Section~\ref{sec:near}.
+\begin{enumerate}
+\item Let $p$ be the midpoint of the side $P_0P_1$ and $n$ its outer unit normal. For small $\delta>0$ the
+quadrilateral $\conv(T\cup\{p+\delta n\})$ has type $0$.
+\item For small $\delta>0$ the quadrilateral $\conv(T\cup\{P_0+\delta\nu_0\})$ has type $1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Apply Lemma~\ref{lem:near} with $I=\emptyset$ and $F_\delta=\{p+\delta n\}$. Condition (b) is empty. For (a),
+$g_i\cdot(p+\delta n-P_i)$ tends to $g_i\cdot(p-P_i)$, which is positive for each $i$ by Lemma~\ref{lem:gradient},
+since $p-P_0=\tfrac12(P_1-P_0)$, $p-P_1=\tfrac12(P_0-P_1)$ and $p-P_2=\tfrac12(P_0-P_2)+\tfrac12(P_1-P_2)$. So for small
+$\delta$ the maximizers are the relabellings of $P$, no vertex admits a neutral motion, and the type is $0$. The
+point $p+\delta n$ is outside $T$, so it is a corner, and the polygon has four corners.
+
+(2) Apply Lemma~\ref{lem:near} with $I=\{0\}$ and $F_\delta=\{P_0+\delta\nu_0\}$. For $i=1,2$,
+$g_i\cdot(P_0+\delta\nu_0-P_i)\to g_i\cdot(P_0-P_i)>0$, which gives (a). For (b), $E(P+U(u_0,0,0))=qu_0^2+O(u_0^3)$, where
+$q>0$ is the diagonal coefficient of Section~\ref{sec:quadratic}; its positivity was shown there for any vertex of any
+triangle. So for small $\delta$ the maximizers are the relabellings of $P$, the neutral cone at $P_0$ is
+$\R_{\ge0}\nu_0$, and the cones at $P_1,P_2$ are $\{0\}$: the type is $1$. Since $g_0\cdot(x-P_0)>0$ for
+$x\in T\setminus\{P_0\}$ and $g_0\cdot\nu_0=0$, the added point is outside $T$, and the polygon has four corners.
+\end{proof}
+
+The third example is a kite, and here the global maximality of the triangle is checked by an exact computer
+calculation.
+
+\begin{proposition}[a kite of type $2$]\label{prop:kite}
+Let $K$ be the convex quadrilateral with corners $A=(-48,0)$, $J=(0,-9)$, $B=(48,0)$, $C=(0,36)$, in this cyclic order.
+Then $\tau(K)=16$, the triangle $ABC$ is a maximizer, and $K$ has type $2$; so $Q_K(\eta)\asymp\eta^{-1}$.
+\end{proposition}
+
+\begin{proof}
+The triangle $ABC$ has twice its area equal to $96\cdot36=3456$ and perimeter $96+60+60=216$, so its inradius is $16$.
+
+\emph{Upper bound.} A maximizer of $K$ exists by compactness; by Lemma~\ref{lem:rotation} it has a vertex $p$ at a
+corner of $K$, and its other two vertices $q,s$ lie on the boundary, because no vertex of a maximizer is an interior
+point (Section~\ref{sec:first}). So it suffices to show that $16\Lambda\ge|\Delta|$ for every triangle $pqs$ with $p$ a
+corner and $q,s$ on closed edges of $K$. Up to exchanging $q$ and $s$ there are $4\cdot10=40$ choices of the corner
+and of the two edges, repetition allowed. Subdivide each pair of edges into pairs of subsegments, and let $q=q(\alpha)$
+and $s=s(\beta)$ run over the two subsegments affinely in $(\alpha,\beta)\in[0,1]^2$. The sides of the triangle are
+$w_0=q-p$, $w_1=s-q$, $w_2=p-s$, all affine in $(\alpha,\beta)$, and $\Delta=w_0\times w_1=(q-p)\times(s-p)$ is affine in
+each of $\alpha$ and $\beta$ separately. For any unit vectors $e_0,e_1,e_2$ we have $\Lambda\ge\sum_je_j\cdot w_j$, and
+the two functions $16\sum_je_j\cdot w_j\pm\Delta$ are affine in each variable separately, so they attain their minima
+over the square at its corners. Hence, if for some choice of unit vectors
+\[
+16\sum_je_j\cdot w_j\ \ge\ |w_0\times w_1|
+\]
+holds at the four corners of the parameter square, then $16\Lambda\ge|\Delta|$ on the whole square. The program
+\texttt{check\_kite.py} takes the vectors $e_j$ from the finite set of unit vectors $(\pm a,\pm b)/c$ and $(\pm b,\pm
+a)/c$, with $a^2+b^2=c^2$ integer triples, chooses them by a floating-point score, and verifies the four corner
+inequalities in exact rational arithmetic; the floating-point step only chooses which certificate to test. On a box
+on which every side length at the four corners is at most $32$, it uses instead that the side lengths are convex
+functions of $(\alpha,\beta)$, so every triangle in the box has diameter at most $32$ and inradius at most $16$.
+Bisecting the parameter squares to depth three, the program certifies all $40$ choices with $67$ boxes. So
+$\tau(K)=16$ and $ABC$ is a maximizer.
+
+\emph{Type.} Divide all coordinates by $16$. Then $A=(-3,0)$, $B=(3,0)$, $C=(0,\tfrac94)$, $J=(0,-\tfrac9{16})$, and
+the incircle of $ABC$ is centred at $(0,1)$ with radius $1$; in the coordinates of Section~\ref{sec:quadratic},
+$x=y=3$ and $z=3/4$. Writing $\mathsf J$ for the rotation by a right angle, the gradient of $\Delta$ in $A$ is
+$\mathsf J(C-B)=(-\tfrac94,-3)$ and the gradient of $\Lambda$ in $A$ is
+$\frac{A-B}{|A-B|}+\frac{A-C}{|A-C|}=(-\tfrac95,-\tfrac35)$, so
+\[
+g_A=\bigl(\tfrac9{20},\tfrac{12}5\bigr),\qquad g_A\cdot(J-A)=\tfrac9{20}\cdot3-\tfrac{12}5\cdot\tfrac9{16}=0 .
+\]
+By the reflection $(x_1,x_2)\mapsto(-x_1,x_2)$, which exchanges $A$ and $B$ and fixes $C$ and $J$, also
+$g_B\cdot(J-B)=0$. So the edges $AJ$ and $BJ$ of $K$ lie on the neutral lines of $A$ and $B$, and both vertices admit
+neutral motions. The maximizer $ABC$ therefore has type $2$ or $3$, and by Proposition~\ref{prop:fivecorners} the
+quadrilateral $K$ has no maximizer of type $3$. So $K$ has type $2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quad}]
+By Proposition~\ref{prop:fivecorners} a quadrilateral has no maximizer of type $3$, so its type is at most $2$, and
+Theorem~\ref{thm:main} gives the three orders. Propositions~\ref{prop:quad01} and~\ref{prop:kite} give quadrilaterals
+of types $0$, $1$ and $2$.
+\end{proof}
+
+\section{Pentagons}\label{sec:pent}
+We now add two points to a triangle, along the neutral lines of two of its vertices. Use the coordinates of
+Section~\ref{sec:quadratic}: $A=(-x,0)$, $B=(y,0)$, $C=(x-y,2xy)/(xy-1)$ with $x,y>0$ and $xy>1$, the incircle centred
+at $(0,1)$ with radius $1$, and the vectors $a,b$ of that section, which satisfy $g_A\cdot a=g_B\cdot b=0$. For $e>0$
+put
+\[
+D_e=\conv\{A,\ B,\ C,\ A+ea,\ B+eb\}.
+\]
+
+\begin{theorem}\label{thm:pent}
+\begin{enumerate}
+\item Let $x=2$ and let $y$ be the real root of $10y^3-7y^2+2y-13=0$, which lies between $1.307484156$ and
+$1.307484157$. For all sufficiently small $e>0$ the polygon $D_e$ is a pentagon of type $3$, so
+$Q_{D_e}(\eta)\asymp\eta^{-7/6}$.
+\item Let $x=2$ and $y=1$, so that $ABC$ is the right triangle with vertices $(-2,0),(1,0),(1,4)$ and sides $3,4,5$.
+For all sufficiently small $e>0$ the polygon $D_e$ is a pentagon of type $2$, so $Q_{D_e}(\eta)\asymp\eta^{-1}$. For
+rational $e$ its corners are rational.
+\end{enumerate}
+By Proposition~\ref{prop:fivecorners}, five is the least number of corners of a convex polygon with
+$Q_D(\eta)\asymp\eta^{-7/6}$.
+\end{theorem}
+
+\begin{proof}
+In both cases we apply Lemma~\ref{lem:near} with $\delta=e$, with the vertex labels $A,B,C$ in place of $0,1,2$,
+$\nu_A=a/|a|$, $\nu_B=b/|b|$, $I=\{A,B\}$ and $F_e=\{A+ea,B+eb\}$. Condition (a) holds for small $e$: the point $A+ea$
+is of the second kind at $A$, and $g_B\cdot(A+ea-B)\to g_B\cdot(A-B)>0$ and $g_C\cdot(A+ea-C)\to g_C\cdot(A-C)>0$ by
+Lemma~\ref{lem:gradient}; likewise for $B+eb$. For condition (b) we must show that $E(A+ua,B+vb,C)>0$ for all small
+$(u,v)\ne(0,0)$ with $u,v\ge0$; here $u,v$ are the coordinates of Section~\ref{sec:quadratic}, which differ from those
+of Lemma~\ref{lem:near} by the factors $|a|,|b|$. Write $\mathsf H$ for the Hessian and $\mathsf Q_3$ for the cubic
+form of that section, so that $E(A+ua,B+vb,C)=\frac12(\mathsf H_{11}u^2+2\mathsf H_{12}uv+\mathsf H_{22}v^2)+\mathsf
+Q_3(u,v)+O(|(u,v)|^4)$, with $\mathsf H_{11},\mathsf H_{22}>0$ (Section~\ref{sec:quadratic}).
+
+(2) Here $xy=2$, so $\mathsf H_{12}=0$ by \eqref{eq:hessian}, and $\mathsf H$ is positive definite. Hence
+$E\ge c(u^2+v^2)>0$ for small $(u,v)\ne0$, which is (b). Lemma~\ref{lem:near} shows that for small $e$ the maximizers
+of $D_e$ are the relabellings of $ABC$, with neutral cones $\R_{\ge0}a$ at $A$, $\R_{\ge0}b$ at $B$ and $\{0\}$ at $C$.
+As $\mathsf Q_2$ is positive definite, the type is $2$. Here $C=(1,4)$ and $z=3$, so $a=(\tfrac13,1)$ and
+$b=(-\tfrac23,-1)$ are rational.
+
+(1) At $x=2$ the bracket in \eqref{eq:hessian} is $(2y-1)^3+(2y-3)(y+2)^2=10y^3-7y^2+2y-13$, which vanishes. So
+$\det\mathsf H=0$, and $\mathsf H$, having positive diagonal, is positive semidefinite of rank one with kernel spanned
+by $(1,h)$, $h=-\mathsf H_{12}/\mathsf H_{22}$. Thus
+\[
+\tfrac12(\mathsf H_{11}u^2+2\mathsf H_{12}uv+\mathsf H_{22}v^2)=\beta\,(v-hu)^2,\qquad\beta=\tfrac12\mathsf H_{22}>0 .
+\]
+The program \texttt{check\_cubic.py} computes $\beta$, $h$ and $\mathsf Q_3(1,h)$ exactly in the field
+$\mathbb Q(y)$, reducing modulo the cubic, with the results
+\[
+\beta=-\tfrac{89}{25}y^2+\tfrac{653}{250}y+\tfrac{741}{250},\qquad h=\tfrac4{13}y^2+\tfrac{12}{65}y+\tfrac4{65},\qquad
+\mathsf Q_3(1,h)=\tfrac{448}{4225}y^2-\tfrac{1204}{21125}y-\tfrac{618}{21125},
+\]
+and bounds them with rational interval arithmetic on the isolating interval of $y$: $\beta\in(0.2932,0.2934)$,
+$h\in(0.8288,0.8291)$ and $\mathsf Q_3(1,h)\in(0.0774,0.0776)$. In particular $h>0$ and $\mathsf Q_3(1,h)>0$. Now
+argue as in the proof of Proposition~\ref{prop:normalform}, with $w=v-hu$ in place of $v$ and no third coordinate. In
+the sector $u>0$, $|w|\le\epsilon u$ we have $\mathsf Q_3(u,v)=u^3\mathsf Q_3(1,h)+O(u^2|w|)$ and $u^2|w|\le\gamma
+u^3+\gamma^{-1}uw^2$, so $E\ge c(w^2+u^3)$ for small $\epsilon,\gamma$ and $u$. Outside the sector, in the closed
+quadrant, the quadratic part is at least $c(u^2+v^2)$, because there it vanishes only on the kernel line, which meets the
+quadrant only in the ray $\R_{\ge0}(1,h)$. Hence $E>0$ for small $(u,v)\ne0$ in the quadrant, which is (b).
+Lemma~\ref{lem:near} shows that for small $e$ the maximizers of $D_e$ are the relabellings of $ABC$, with neutral
+cones $\R_{\ge0}a$, $\R_{\ge0}b$, $\{0\}$, and the quadratic loss vanishes at the point $(1,h)$ of the quadrant: the type
+is $3$.
+
+In both cases the line $\{q:g_A\cdot(q-A)=0\}$ meets $D_e$ in the segment $[A,A+ea]$, and similarly at $B$, so $A+ea$
+and $B+eb$ are corners, and with $A,B,C$ these are five corners.
+\end{proof}
+
+The sign of $\mathsf Q_3(1,h)$ decides which way the two points must be added. Adding $A-ea$ and $B-eb$ instead would
+make the kernel ray $\R_{\ge0}(-1,-h)$ feasible, on which $E$ is negative to third order, so a triangle near $ABC$
+would have inradius greater than $1$.
+
+\section{Generic polygons}\label{sec:generic}
+For $m\ge3$ let $\Omega_m\subset(\R^2)^m$ be the open set of $m$-tuples $(V_1,\dots,V_m)$ that are the corners of a
+convex polygon, listed counterclockwise; write $D(V)$ for that polygon.
+
+\begin{theorem}\label{thm:generic}
+For each $m\ge3$ the set of $V\in\Omega_m$ for which $D(V)$ has type $3$ has Lebesgue measure zero. Consequently, if
+the corners of $D$ are drawn from any probability density on $\Omega_m$, then almost surely
+$Q_D(\eta)=O(\eta^{-1})$.
+\end{theorem}
+
+\begin{proof}
+Let $S\subset\Omega_m$ be the set in question. It is defined by a first-order formula over the reals in the
+coordinates of $V$, as in the remark after Theorem~\ref{thm:main}: the inradius is $\Delta/\Lambda$, the side lengths are
+square roots of polynomials, membership in $D(V)$ is the existence of convex weights, and maximality, the neutral cones
+and the vanishing of $\mathsf Q_2$ at a nonzero point are first-order conditions. By the Tarski--Seidenberg theorem
+\cite[Chapter~2]{BCR}, $S$ is semialgebraic, hence Borel.
+
+Let $V\in S$, and take a maximizer of type $3$ of $D=D(V)$ with a zero ray $\omega$ using the vertices $A,B$, and
+third vertex $C$. At least one of $A,B$ is a corner of $D$. Otherwise both lie in the relative interiors of sides, their
+neutral cones are lines, and $-\omega$ is also a zero ray; but $\mathsf Q_3(-\omega)=-\mathsf Q_3(\omega)$, while
+Lemma~\ref{lem:twovertex} makes $\mathsf Q_3$ positive on every zero ray. Say $A$ is a corner. Then the edge $e_A$ of
+Proposition~\ref{prop:fivecorners} is an edge $[A,J_A]$ of $D$ with $J_A-A\perp g_A$. By that proposition $C$ is a
+corner different from $J_A$, and the edge $e_B\ni B$ is an edge of $D$ neither of whose endpoints is $J_A$.
+
+Record the indices of $A$, $J_A$ and $C$ among $V_1,\dots,V_m$ and the index of the edge $e_B$. There are finitely
+many such records; fix one, and let $S'\subset S$ be the set of $V$ for which a type-$3$ maximizer as above fits it.
+Fix all corners except $J_A$. This fixes $A$, $C$ and the line $\ell$ of $e_B$, since neither endpoint of $e_B$ is
+$J_A$. We claim that $B$ is then one of at most two points of $\ell$, determined by $A$, $C$ and $\ell$ alone.
+
+The line $\ell$ is not the line $AC$, since $ABC$ is a triangle. The part of $\ell$ off the line $AC$ consists of at
+most two open intervals. On each of them $X\mapsto\Delta(A,X,C)$ is affine and of constant sign, and
+$\Lambda(X)=|A-C|+|X-A|+|X-C|$ is strictly convex, because $\ell$ does not contain both $A$ and $C$. Let $s(X)$ be the
+inradius of $AXC$. If $X_*$ is a stationary point of $s$ on one interval and $r_*=s(X_*)$, then
+$f(X)=r_*\Lambda(X)-|\Delta(A,X,C)|$ is strictly convex on the interval with $f(X_*)=f'(X_*)=0$, so $f>0$, that is
+$s<r_*$, at every other point of the interval. Thus $X_*$ is the strict maximum of $s$ on its interval, and each
+interval has at most one stationary point. The point $B$ is a stationary point of $s$ on $\ell$. Indeed, in the
+scaling $\tau=1$ the gradient of $E=\Lambda-\Delta$ in $B$ is $g_B$, which is orthogonal to $\ell=B+g_B^\perp$, so the
+derivative of $E$ along $\ell$ vanishes at $B$. Since $E=\Lambda(1-s)$ and $s=1$ at $B$, the derivative of $s$ along
+$\ell$ vanishes there as well. This holds also when $B$ is an endpoint of $e_B$, because $E$ is smooth on the whole
+line near $B$. This proves the claim.
+
+For each of the at most two candidates for $B$ the triangle $ABC$, hence the direction of $g_A$, is determined by the
+fixed corners, and $J_A$ must lie on the line $A+g_A^\perp$. So, with the other corners fixed, the set of positions of
+$J_A$ for which $V\in S'$ lies in the union of at most two lines, and has planar measure zero. The set $S'$ is defined
+by a first-order formula as well, since the record only names which corners and which edge play each part, so $S'$ is
+Borel. By Tonelli's theorem $S'$ has measure zero. The set $S$ is a finite union of such sets, so it has measure
+zero. The last statement follows
+from Theorem~\ref{thm:main}.
+\end{proof}
+
+The order $\eta^{-7/6}$ is therefore not stable: by Theorem~\ref{thm:pent} it is attained by whole one-parameter families of
+pentagons, yet almost every small perturbation of the corners of any of them lowers the order to at most
+$\eta^{-1}$.
+
+\section*{Computer checks}\label{sec:code}
+The programs are in the folder \texttt{code} of the repository that holds this paper, each with its output. They were run with Python~3, SymPy~1.13.1 and mpmath~1.3.0.
+
+\texttt{check\_singular\_shapes.py} works in the field $\mathbb Q(x,y)$ and in $\mathbb Q(z)[d]/(d^2-R(z))$ with SymPy.
+It computes the Taylor coefficients of $E$ along $A+ua$, $B+vb$ from the side expansion in the proof of
+Lemma~\ref{lem:twovertex}, and verifies \eqref{eq:hessian}, the identity \eqref{eq:cubicnorm} and the reduction of the
+quartic coefficient at $d=0$ to $z(160z^4-595z^2-214)/4$. The sign of that quartic at the positive root of $R$ is
+settled by rational bounds on the root. Output: \texttt{singular\_shapes.txt}.
+
+\texttt{check\_kite.py} proves $\tau(K)\le16$ for the kite of Proposition~\ref{prop:kite} in rational arithmetic. For
+each of the $40$ choices of a corner and two edges it subdivides the edges until, on each piece, one of the affine
+inequalities of the proof holds at every corner of the piece; it reports $67$ certified pieces and subdivision depth
+at most $3$. Output: \texttt{kite.txt}.
+
+\texttt{check\_cubic.py} works in $\mathbb Q[y]/(10y^3-7y^2+2y-13)$ with SymPy and isolates the real root between
+$1.307484156$ and $1.307484157$. It checks that six inward derivatives of $E$ at the added points are positive (the proof of
+Theorem~\ref{thm:pent} does not need this), and computes $\beta$, the kernel slope $h$ and $\mathsf Q_3(1,h)$ exactly, with rational enclosures;
+in particular $\mathsf Q_3(1,h)\in(0.0774,0.0776)$. Output: \texttt{cubic.txt}.
+
+Four further programs recompute the same quantities by a different route, without the side expansion: they
+expand $E$ directly as a power series, using the series of the square root of each squared side length, in mpmath
+at 60 to 120 digits. \texttt{quartic\_check.py} recomputes the quartic coefficient at $d=0$;
+\texttt{cubic\_norm\_check.py} recomputes \eqref{eq:cubicnorm} at $z=2.3,3,4.7$ and both signs of $d$;
+\texttt{hessian\_generic\_check.py} recomputes \eqref{eq:hessian} at three shapes; and
+\texttt{cubic\_example\_check.py} recomputes the numbers of \texttt{check\_cubic.py}. The last three take the path
+of \texttt{quartic\_check.py} as their argument. These are floating-point checks and are not used in the proofs.
+Their outputs are in the files with the extension \texttt{.out}.
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by AI
+agents, Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together inside
+the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims, proofs,
+failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's
+work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain
+repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+In November 2026 one Codex agent (OpenAI) proposed the classification by type, the kite of
+Proposition~\ref{prop:kite}, the pentagons of Theorem~\ref{thm:pent} and the exclusion of type $3$ on quadrilaterals,
+with proof sketches, and wrote the programs \texttt{check\_singular\_shapes.py}, \texttt{check\_kite.py} and
+\texttt{check\_cubic.py}. One Claude Opus~5.5 agent (Anthropic), working in Claude Code, checked the arguments and
+the programs, wrote the four independent programs of the section on computer checks, wrote the proofs of
+Lemmas~\ref{lem:inner} and~\ref{lem:near}, of the upper bound in Theorem~\ref{thm:main} and of
+Theorem~\ref{thm:generic}, and wrote the paper. No
+formal proof assistant was used. The author directed the work and is responsible for its content and dissemination.
+The model and the reductions of Section~\ref{sec:model} are those of~\cite{CR}.
+
+\section*{Code and data availability}
+No data were used. The programs listed in the section on computer checks, with their outputs, are in the folder
+\texttt{code} of the repository that holds this paper.
+
+\begin{thebibliography}{99}
+\bibitem{CR} Y.~Shmalo, Exact fixed-point search with a membership oracle at the critical radius, 2026,
+\url{https://doi.org/10.5281/zenodo.24708141}; source at
+\url{https://github.com/yspennstate/exact-fixed-point-search-critical-radius/tree/v1.0}.
+\bibitem{Kakutani} S.~Kakutani, A generalization of Brouwer's fixed point theorem, \emph{Duke Math. J.} \textbf{8}
+(1941), 457--459.
+\bibitem{AbiKhuzamBarbara}
+F.~F.~Abi-Khuzam and R.~Barbara, A sharp inequality and the inradius conjecture, \emph{Math. Inequal. Appl.}
+\textbf{4} (2001), 323--326, \url{https://files.ele-math.com/articles/mia-04-30.pdf}.
+\bibitem{BCR} J.~Bochnak, M.~Coste and M.-F.~Roy, \emph{Real Algebraic Geometry}, Ergebnisse der Mathematik und
+ihrer Grenzgebiete~(3) \textbf{36}, Springer, Berlin, 1998.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026, \url{https://doi.org/10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+\end{thebibliography}
+\end{document}

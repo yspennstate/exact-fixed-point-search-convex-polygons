@@ -1,0 +1,5 @@
+general mixed Hessian = -x*y*(x*y - 2)/(x + y)
+general determinant = positive factor times -[(xy-1)^3+(xy-3)(x+y)^2]
+rational example x=2,y=1: Hessian diagonal 16/45 4/9
+norm of cubic coefficient = -(2*z**2 + 1)**2*(z**6 - 3*z**4 - 4*z**2 - 1)/(z**6*(z**2 + 1)**2*(3*z**2 + 1))
+symmetric pure-kernel quartic = z*(160*z**4 - 595*z**2 - 214)/4

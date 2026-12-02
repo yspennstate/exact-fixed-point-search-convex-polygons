@@ -1,0 +1,2 @@
+40 unordered corner/edge/edge products certified: {'support': 67, 'max split depth': 3}
+triangle ABC inradius 16, two nonzero feasible neutral motions toward J

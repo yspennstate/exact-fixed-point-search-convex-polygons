@@ -1,0 +1,7 @@
+all six inward derivatives of perimeter minus twice area are positive
+coefficient of v^2 in ('0.2932', '0.2934') residue: -89*y**2/25 + 653*y/250 + 741/250
+kernel slope in ('0.8288', '0.8291') residue: 4*y**2/13 + 12*y/65 + 4/65
+cubic coefficient in ('0.0774', '0.0776') residue: 448*y**2/4225 - 1204*y/21125 - 618/21125
+center Jacobian determinant, exact: -y**2/5 + 27*y/50 - 3/25
+each center velocity is parallel to its opposite fixed edge
+root bracket 326871039/250000000 1307484157/1000000000
