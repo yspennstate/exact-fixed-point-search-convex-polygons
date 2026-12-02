@@ -3,6 +3,8 @@
 Yitzchak Shmalo, Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and
 Engineering, The Hebrew University of Jerusalem.
 
+Zenodo: https://doi.org/10.5281/zenodo.24754838
+
 Let D be a convex polygon and let tau(D) be the largest inradius of a triangle contained in D. For set-valued maps
 whose values contain disks of radius r with Lipschitz centres, r = tau(D) is the threshold for the existence of a
 fixed point. Let Q_D(eta) be the number of membership questions "is x in F(x)?" needed to find an exact fixed point
