@@ -336,16 +336,17 @@ motion, then $N_k$ is a ray and $\partial\mathsf Q_2/\partial u_k(\omega)>0$.
 \begin{proof}
 One nonzero coordinate is excluded by the positive diagonal. If all three coordinates were nonzero, $\omega$ would be
 an interior point of $\mathcal U$ in $\R^3$, hence a local minimum of $\mathsf Q_2$ on an open set, so $\mathsf Q_2$
-would be positive semidefinite; but by Lemma~\ref{lem:rotation} the rotation velocities, which lie in $\prod_i
-g_i^\perp=\prod_i\R\nu_i$, give $\mathsf Q_2<0$. With two nonzero coordinates, $\omega$ is interior to the
+would be positive semidefinite; but every $N_i$ is then nonzero, so by Lemma~\ref{lem:rotation} the rotation
+velocities, which lie in $\prod_i g_i^\perp=\prod_i\R\nu_i$, give $\mathsf Q_2<0$. With two nonzero coordinates, $\omega$ is interior to the
 $(u_i,u_j)$ part of $\mathcal U$, so the restriction of $\mathsf Q_2$ to that plane is positive semidefinite and
 vanishes at $\omega$; with positive diagonal it has rank one. Each of the three planes carries at most one kernel
 line, which gives finiteness.
 
 Suppose $N_k\ne\{0\}$. Feasibility gives $\partial\mathsf Q_2/\partial u_k(\omega)\,\epsilon\ge0$ for every allowed
-sign of $\epsilon$. If the derivative were zero, then, the restricted gradient at $\omega$ being zero as well,
-$\nabla\mathsf Q_2(\omega)=0$, so $\mathsf Q_2(\omega+\delta)=\mathsf Q_2(\delta)$, and $\mathsf Q_2(\delta)\ge0$ for all small $\delta$ with $u_k$
-of an allowed sign: a half-space, and by evenness of $\mathsf Q_2$ all of $\R^3$, contradicting
+sign of $\epsilon$. If it were zero, then $\nabla\mathsf Q_2(\omega)=0$, since the restricted gradient at $\omega$
+vanishes too, so $\mathsf Q_2(\omega+\delta)=\mathsf Q_2(\delta)$, and $\mathsf Q_2(\delta)\ge0$ for all small $\delta$ with $u_k$
+of an allowed sign: a half-space, and by evenness of $\mathsf Q_2$ all of $\R^3$. Here $N_i$ and $N_j$ are nonzero
+because $\omega$ moves $P_i$ and $P_j$, and $N_k\ne\{0\}$ by assumption, so this contradicts
 Lemma~\ref{lem:rotation} again. So the derivative is nonzero, which forces a single allowed sign, so $N_k$ is a ray,
 and then the derivative is positive.
 \end{proof}
