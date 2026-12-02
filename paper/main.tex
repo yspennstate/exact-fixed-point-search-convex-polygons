@@ -50,13 +50,20 @@ a pentagon. For each $m$, the $m$-gons with the order $\eta^{-7/6}$ form a set o
 
 \section{Introduction}\label{sec:intro}
 Kakutani's theorem \cite{Kakutani} gives a fixed point for every upper semicontinuous map with nonempty compact
-convex values on a compact convex set. This paper is about finding such a fixed point exactly, when the only access to
+convex values on a compact convex set. Scarf~\cite{Scarf} gave an algorithm that finds approximate fixed points of
+continuous maps, and Eaves~\cite{Eaves} and Merrill~\cite{Merrill} extended such methods to Kakutani maps. For
+single-valued maps Hirsch, Papadimitriou and Vavasis~\cite{HPV} proved that approximate Brouwer fixed points can
+require exponentially many evaluations of the map, and Papadimitriou, Vlatakis-Gkaragkounis and
+Zampetakis~\cite{PVZ} proved that a general computational form of Kakutani's theorem is PPAD-complete. This paper is about finding such a fixed point exactly, when the only access to
 the map $F$ is a membership oracle that answers, at a point $x$, whether $x\in F(x)$. With no further assumption no
 finite number of questions suffices, so, following \cite{CR}, we require every value to contain a disk of radius $r$
 whose centre moves in a Lipschitz way (Definition~\ref{def:class}). On a convex body $D$ there is then a critical
 radius $\tau(D)$: every such map on $D+r\Ball$ has a fixed point when $r\ge\tau(D)$, and some map has none when
 $r<\tau(D)$ \cite[Theorem~1.2]{CR}. In the plane $\tau(D)$ is the largest inradius of a triangle contained in $D$. For a square of side $1$ it equals
-$(\sqrt5-1)/4$, by a theorem of Abi-Khuzam and Barbara \cite{AbiKhuzamBarbara}.
+$(\sqrt5-1)/4$, by a theorem of Abi-Khuzam and Barbara \cite{AbiKhuzamBarbara}. In dimension $n$ the critical radius is the largest
+inradius of an $n$-simplex in $D$ \cite{CR}; it is $1/n$ for the unit ball (Nevskii~\cite{Nevskii}), and it has been
+determined for the cube $[-1,1]^4$ \cite{FourCube} and for the boxes $[-1,1]^3\times[-L,L]$ with
+$1\le L\le 1.721$ or $L\ge10$ \cite{LongBox}.
 
 The cost of finding a fixed point near the threshold depends on the shape of $D$. Write $r=\tau(D)+\eta$ and let
 $Q_D(\eta)$ be the least number of questions with which a randomized algorithm finds a fixed point with a fixed
@@ -1056,6 +1063,34 @@ No data were used. The programs listed in the section on computer checks, with t
 \bibitem{AbiKhuzamBarbara}
 F.~F.~Abi-Khuzam and R.~Barbara, A sharp inequality and the inradius conjecture, \emph{Math. Inequal. Appl.}
 \textbf{4} (2001), 323--326, \url{https://files.ele-math.com/articles/mia-04-30.pdf}.
+\bibitem{Eaves} B.~C.~Eaves, Computing Kakutani fixed points, \emph{SIAM J. Appl. Math.} \textbf{21} (1971),
+236--244, \url{https://doi.org/10.1137/0121027}.
+
+\bibitem{HPV} M.~D.~Hirsch, C.~H.~Papadimitriou and S.~A.~Vavasis, Exponential lower bounds for finding Brouwer fix
+points, \emph{J. Complexity} \textbf{5} (1989), 379--416, \url{https://doi.org/10.1016/0885-064X(89)90017-4}.
+
+\bibitem{Merrill} O.~H.~Merrill, \emph{Applications and Extensions of an Algorithm that Computes Fixed Points of
+Certain Upper Semi-Continuous Point to Set Mappings}, Ph.D. thesis, University of Michigan, 1972.
+
+\bibitem{PVZ} C.~H.~Papadimitriou, E.-V.~Vlatakis-Gkaragkounis and M.~Zampetakis, The computational complexity of
+multi-player concave games and Kakutani fixed points, in \emph{Proceedings of the 24th ACM Conference on Economics and
+Computation (EC '23)}, 2023, p.~1045, \url{https://doi.org/10.1145/3580507.3597812}; arXiv:2207.07557.
+
+\bibitem{Scarf} H.~Scarf, The approximation of fixed points of a continuous mapping, \emph{SIAM J. Appl. Math.}
+\textbf{15} (1967), 1328--1343, \url{https://doi.org/10.1137/0115116}.
+
+\bibitem{Nevskii} M.~Nevskii, On some problems for a simplex and a ball in $\mathbb{R}^n$, \emph{Model. Anal. Inf. Sist.}
+\textbf{25} (2018), no.~6, 680--691 (in Russian), \url{https://doi.org/10.18255/1818-1015-2018-6-680-691}; English version
+arXiv:1905.01937.
+
+\bibitem{FourCube} Y.~Shmalo, The largest inradius of a simplex in the four-dimensional cube, 2026,
+\url{https://doi.org/10.5281/zenodo.24708124}; source at
+\url{https://github.com/yspennstate/largest-inradius-simplex-four-cube/tree/v1.0}.
+
+\bibitem{LongBox} Y.~Shmalo, The largest inradius of a simplex in a long four-dimensional box, 2026,
+\url{https://doi.org/10.5281/zenodo.24752233}; source at
+\url{https://github.com/yspennstate/largest-inradius-simplex-long-box/tree/v1.0}.
+
 \bibitem{BCR} J.~Bochnak, M.~Coste and M.-F.~Roy, \emph{Real Algebraic Geometry}, Ergebnisse der Mathematik und
 ihrer Grenzgebiete~(3) \textbf{36}, Springer, Berlin, 1998.
 \bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
